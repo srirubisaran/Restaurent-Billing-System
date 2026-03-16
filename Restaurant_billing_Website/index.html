@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Restaurant Billing</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <div class="topbar__logo" aria-hidden="true">FF</div>
+        <div class="topbar__title"><strong>Flesh &amp; Fire</strong></div>
+      </div>
+
+      <nav class="tabs" aria-label="Primary navigation">
+        <button class="tab is-active" type="button" data-tab="billing">Billing</button>
+        <button class="tab" type="button" data-tab="report">Monthly Report</button>
+        <button class="tab" type="button" data-tab="manage">Manage Menu</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- Billing -->
+      <section id="tab-billing" class="view is-active" aria-label="Billing">
+        <div class="split">
+          <section class="panel">
+            <div class="panel__header">
+              <h2 class="panel__title">Menu</h2>
+              <div class="panel__actions">
+                <label class="field field--compact">
+                  <span class="field__label">Search</span>
+                  <input id="menuSearch" class="input" type="search" placeholder="Search items…" autocomplete="off" />
+                </label>
+              </div>
+            </div>
+
+            <div id="menuList" class="menu" aria-live="polite"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__header">
+              <h2 class="panel__title">Cart</h2>
+              <div class="panel__actions">
+                <button id="clearCartBtn" class="btn btn--ghost" type="button">Clear cart</button>
+              </div>
+            </div>
+
+            <div class="cart">
+              <div class="tableWrap">
+                <table class="table" aria-label="Cart items">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th class="right">Price</th>
+                      <th class="center">Qty</th>
+                      <th class="right">Total</th>
+                      <th class="center">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cartBody">
+                    <!-- cart rows -->
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="totals">
+                <div class="totals__row">
+                  <span>Subtotal</span>
+                  <strong id="subtotalText">₹0.00</strong>
+                </div>
+                <div class="totals__row">
+                  <span>Total</span>
+                  <strong id="totalText">₹0.00</strong>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button id="payNowBtn" class="btn btn--primary" type="button">Pay now (QR)</button>
+                <button id="printBillBtn" class="btn" type="button">Print bill</button>
+              </div>
+            </div>
+
+            <!-- Printable receipt -->
+            <div id="receipt" class="receipt" aria-hidden="true"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Monthly report -->
+      <section id="tab-report" class="view" aria-label="Monthly sales report">
+        <section class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title">Monthly Sales Report</h2>
+            <div class="panel__actions">
+              <label class="field field--compact">
+                <span class="field__label">Month</span>
+                <input id="reportMonth" class="input" type="month" />
+              </label>
+            </div>
+          </div>
+
+          <div class="reportSummary">
+            <div class="stat">
+              <div class="stat__label">Bills</div>
+              <div id="reportBills" class="stat__value">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">Revenue</div>
+              <div id="reportRevenue" class="stat__value">₹0.00</div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">Avg bill</div>
+              <div id="reportAvg" class="stat__value">₹0.00</div>
+            </div>
+          </div>
+
+          <div class="tableWrap">
+            <table class="table" aria-label="Monthly bills">
+              <thead>
+                <tr>
+                  <th>Date/time</th>
+                  <th class="right">Items</th>
+                  <th class="right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Manage menu -->
+      <section id="tab-manage" class="view" aria-label="Manage menu">
+        <div class="split split--stackOnMobile">
+          <section class="panel">
+            <div class="panel__header">
+              <h2 class="panel__title">Add / Edit Menu Item</h2>
+              <div class="panel__actions">
+                <button id="resetFormBtn" class="btn btn--ghost" type="button">Reset</button>
+              </div>
+            </div>
+
+            <form id="menuForm" class="form">
+              <input id="menuItemId" type="hidden" />
+
+              <label class="field">
+                <span class="field__label">Item name</span>
+                <input id="itemName" class="input" type="text" placeholder="e.g., Chicken Biryani" required />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Category</span>
+                <select id="itemCategory" class="input" required>
+                  <option value="Biryani">Biryani</option>
+                  <option value="Rice">Rice</option>
+                  <option value="Tandoori">Tandoori</option>
+                  <option value="Grill">Grill</option>
+                  <option value="Bread">Bread</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field__label">Price (₹)</span>
+                <input id="itemPrice" class="input" type="number" min="0" step="0.01" placeholder="e.g., 180" required />
+              </label>
+
+              <label class="field">
+                <span class="field__label">Image URL</span>
+                <input id="itemImageUrl" class="input" type="url" placeholder="https://… (optional)" />
+              </label>
+
+              <label class="field field--row">
+                <input id="itemActive" type="checkbox" checked />
+                <span class="field__label">Active (show in billing menu)</span>
+              </label>
+
+              <div class="actions">
+                <button class="btn btn--primary" type="submit">Save item</button>
+                <button id="deleteItemBtn" class="btn btn--danger" type="button" disabled>Delete item</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel__header">
+              <h2 class="panel__title">Menu Items</h2>
+              <div class="panel__actions">
+                <button id="resetDataBtn" class="btn btn--ghost" type="button">Reset all data</button>
+              </div>
+            </div>
+
+            <div class="tableWrap">
+              <table class="table" aria-label="Manage menu list">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th class="right">Price</th>
+                    <th class="center">Active</th>
+                    <th class="center">Edit</th>
+                  </tr>
+                </thead>
+                <tbody id="adminMenuBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pay Now Modal -->
+    <div id="qrModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" hidden>
+      <div class="modal__backdrop" data-close="true"></div>
+      <div class="modal__panel">
+        <div class="modal__header">
+          <h3 id="qrTitle" class="modal__title">Pay now</h3>
+          <button class="iconBtn" type="button" title="Close" data-close="true" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal__body">
+          <div class="qrBox">
+            <canvas id="qrCanvas" width="240" height="240" aria-label="Payment QR"></canvas>
+          </div>
+          <div class="muted">Amount: <strong id="qrAmount">₹0.00</strong></div>
+          <div class="muted small" id="qrPayloadText"></div>
+        </div>
+
+        <div class="modal__footer">
+          <button id="markPaidBtn" class="btn btn--primary" type="button">Mark as paid (save sale)</button>
+          <button class="btn" type="button" data-close="true">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./qrcode.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
